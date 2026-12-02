@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Blast Maze",
+  "description": "Drop bombs in a maze of stone and crates, grab power-ups and outlast up to three CPU bombers. Free explosive arcade battle in your browser.",
+  "about": "Blast Maze is a classic bomb-dropping battle set in a garden maze of stone pillars and wooden crates. You and up to three CPU bombers start in the corners, and the only way through is to blow things up.\n\nDrop a bomb and it explodes a couple of seconds later, sending flames out in a cross that smash crates and catch anyone standing in the way, including you. Bombs set each other off in chain reactions. Some crates hide power-ups: an extra bomb so you can place more at once, a fire boost for longer flames, and running shoes for more speed.\n\nThe CPU bombers read the board just like you. They know where every flame will reach, run for cover when a bomb is about to go off, and try to trap you in corridors. Be the last one standing to win a round, and win two rounds to take the match. Choose one, two or three rivals and how sharp they play.",
+  "howToPlay": "Drag anywhere to move like a joystick and press the BOMB button to drop a bomb. Flames reach in a cross and destroy crates and bombers. Collect power-ups, get out of the blast, and be the last bomber standing to win the round.",
+  "controls": [
+    {
+      "input": "Drag on screen",
+      "action": "Move"
+    },
+    {
+      "input": "BOMB button",
+      "action": "Drop a bomb"
+    },
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Move with the keyboard"
+    },
+    {
+      "input": "Space / X",
+      "action": "Drop a bomb"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Always know where you will hide before you drop a bomb.",
+    "Corners and dead ends are traps once bombs start flying.",
+    "Fire power-ups make bombs reach further, but also further towards you.",
+    "Chain reactions can catch rivals far from your bomb."
+  ],
+  "faq": [
+    {
+      "question": "Is Blast Maze free to play?",
+      "answer": "Yes. Blast Maze is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "How do I win a match?",
+      "answer": "Win two rounds by being the last bomber left. If you are knocked out, the round goes to the CPU."
+    },
+    {
+      "question": "Can I play against other people?",
+      "answer": "Not at the moment: the rivals are computer players, from one up to three at a time."
+    }
+  ],
+  "category": "Action",
+  "tags": [
+    "bomber",
+    "maze",
+    "bombs",
+    "battle",
+    "arcade"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
