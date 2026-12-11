@@ -284,3 +284,67 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .overlay-content.enter, .overlay-content.enter > *, .menu-icon, .record-badge { animation: none; }
 }
+
+/* ── PewPlay UI: pannello identico in menu, pausa e fine partita (come ui/pewplay-ui.css) ── */
+.overlay { background: rgba(10, 10, 15, 0.72); }
+.overlay-content,
+.overlay-content.kind-main,
+.overlay-content.kind-over {
+  width: min(360px, 100%);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 22px 20px 18px;
+  background: #14141d;
+  border: 1px solid #252532;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.overlay-content.enter { animation: pp-fade 0.15s ease-out both; }
+.overlay-content.enter .menu-side > *, .overlay-content.enter .menu-main > * { animation: none; }
+@keyframes pp-fade { from { opacity: 0; } }
+.menu-side, .menu-main, .kind-main .menu-side, .kind-over .menu-side, .kind-main .menu-main, .kind-over .menu-main { flex: none; align-items: stretch; text-align: center; gap: 12px; }
+.menu-head, .kind-main .menu-head { flex-direction: column; align-items: center; gap: 8px; }
+.menu-titles { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.menu-icon { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 0 1px #252532; animation: none; }
+.menu-eyebrow { min-height: 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8e8ea3; }
+.overlay-content h1, .kind-pause h1, .kind-over h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; background: none; -webkit-background-clip: initial; background-clip: initial; color: #f2f2f7; }
+.menu-text, .kind-main .menu-text { font-size: 14px; line-height: 1.5; color: #a1a1b3; max-width: none; align-self: center; }
+.menu-stats, .kind-main .menu-stats { justify-content: center; }
+.stat { background: #1c1c27; border: 1px solid #252532; border-radius: 12px; }
+.stat.hi { border-color: #252532; }
+.stat-label, .score-label, .choice-label { color: #8e8ea3; }
+.score-value, .menu-score.record .score-value { color: #f2f2f7; text-shadow: none; font-size: 44px; }
+.record-badge { background: #6a4af0; color: #fff; box-shadow: none; animation: none; }
+.menu-buttons { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+.btn, .kind-main .btn.primary {
+  width: 100%; max-width: none; flex: none;
+  min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  background: #1c1c27; border: 1px solid #252532; color: #f2f2f7; box-shadow: none;
+}
+.btn:hover { background: #232331; border-color: rgba(124, 92, 252, 0.45); }
+.btn.primary, .kind-main .btn.primary { background: #6a4af0; border-color: transparent; color: #fff; }
+.btn.primary:hover { background: #7653f5; transform: none; filter: none; }
+.btn.ghost { background: transparent; border-color: transparent; color: #a1a1b3; min-height: 44px; }
+.btn.ghost:hover { background: #1c1c27; color: #f2f2f7; }
+.btn:focus-visible, .seg button:focus-visible, .opt-cards button:focus-visible, .icon-btn:focus-visible { outline: 3px solid rgba(124, 92, 252, 0.6); outline-offset: 3px; }
+.icon-btn { border-radius: 12px; border: 1px solid #252532; background: rgba(20, 20, 29, 0.9); }
+.help { background: #1c1c27; border: 1px solid #252532; border-radius: 12px; text-align: left; }
+kbd { background: #14141d; border-color: #252532; }
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .overlay-content.kind-main, .overlay-content.kind-over { width: min(360px, 100%); flex-direction: column; }
+  .kind-main .menu-head { flex-direction: column; }
+}
+@media (max-height: 460px) {
+  .overlay-content { padding: 14px 16px; gap: 10px; }
+  .menu-icon { width: 40px; height: 40px; border-radius: 11px; }
+  .overlay-content h1 { font-size: 22px; }
+  .btn, .kind-main .btn.primary { min-height: 44px; }
+  .score-value { font-size: 34px; }
+  .menu-side, .menu-main { gap: 8px; }
+  .menu-text, .kind-main .menu-text { font-size: 13px; line-height: 1.4; }
+  .menu-head { gap: 4px; }
+}
+.seg button.on, .opt-cards button.on { background: #6a4af0; border-color: transparent; color: #fff; }
+.seg { background: #1c1c27; border: 1px solid #252532; }
+.seg button { color: #f2f2f7; }
