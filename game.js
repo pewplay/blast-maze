@@ -70,8 +70,8 @@
   let G = null, time = 0, shake = 0, roundId = 0;
   let ovActions = {}, roundPanel = false;
   let touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const pads = new Map();           // pointerId → { who, x, y, dx, dy }
-  let bombBtns = [];
+  const pads = new Map();           // pointerId → { who, dir } (dito su una croce)
+  let ctrls = [];                   // comandi a schermo: { who, k: 'pad' | 'bomb', x, y, r }
   const held = [[], []];            // direzioni tenute premute, per giocatore locale (0 e 1)
   let room = null, net = null;
 
@@ -307,24 +307,70 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
   }
+  // Disposizione: sul touch ogni giocatore ha una croce direzionale e un pulsante bomba, in uno
+  // spazio riservato che non copre mai il campo. Si provano alcune disposizioni e si sceglie
+  // quella che lascia il campo più grande:
+  //  - un giocatore: tutto sotto (croce a sinistra, bomba a destra) oppure ai lati del campo;
+  //  - due giocatori: tutto sotto (P1 a sinistra, P2 a destra, bomba accanto o sopra la croce)
+  //    oppure ai due lati (P1 a sinistra, P2 a destra).
   function layout() {
     const port = H > W * 1.05;
     const top = 78;
-    let bot = 12, side = 12, extraTop = 0;
-    if (touchUI && state !== 'menu') {
-      if (port) { bot = 150; if (mode === 'duo') extraTop = 120; }
-      else side = Math.min(170, W * 0.17);
+    const VW = CW - 2, VH = CH - 2;          // si vede solo l'interno (11×9): il bordo di pietra è la cornice
+    const fit = A => Math.max(8, Math.min((A.w - 12) / VW, (A.h - 12) / VH));
+    const full = { x: 0, y: top, w: W, h: H - top };
+    const cands = [];
+    if (!touchUI || state === 'menu') cands.push({ A: full, c: [] });
+    else {
+      const R = clamp(Math.round(Math.min(W, H) * 0.15), 46, 70);
+      const two = mode === 'duo';
+      const lab = 0;                           // il numero del giocatore sta al centro della croce
+      const sizes = [R, 56, 50, 46].filter((v, i, a) => v <= R && a.indexOf(v) === i);
+      for (const r of sizes) {
+        const br = Math.round(r * 0.68);
+        if (!two) {
+          // sotto: croce a sinistra, bomba a destra
+          if (W >= 2 * r + 2 * br + 70) {
+            const bh = 2 * r + 26;
+            cands.push({ A: { ...full, h: full.h - bh }, c: [{ who: 0, k: 'pad', x: 18 + r, y: H - 14 - r, r }, { who: 0, k: 'bomb', x: W - 18 - br, y: H - 14 - r, r: br }] });
+          }
+          // ai lati
+          const lw = 2 * r + 28, rw = 2 * br + 28;
+          cands.push({ A: { x: lw, y: top, w: W - lw - rw, h: full.h }, c: [{ who: 0, k: 'pad', x: lw / 2, y: Math.max(top + r + 8, H - 16 - r), r }, { who: 0, k: 'bomb', x: W - rw / 2, y: Math.max(top + br + 8, H - 16 - br - r + br), r: br }] });
+        } else {
+          // sotto, bomba accanto alla croce (verso il centro)
+          if (W / 2 >= 2 * r + 2 * br + 40) {
+            const bh = 2 * r + 26 + lab, y = H - 14 - r;
+            cands.push({ A: { ...full, h: full.h - bh }, c: [
+              { who: 0, k: 'pad', x: 14 + r, y, r }, { who: 0, k: 'bomb', x: 14 + 2 * r + 12 + br, y, r: br },
+              { who: 1, k: 'pad', x: W - 14 - r, y, r }, { who: 1, k: 'bomb', x: W - 14 - 2 * r - 12 - br, y, r: br }] });
+          }
+          // sotto, bomba sopra la croce (telefoni stretti)
+          if (W / 2 >= 2 * r + 24) {
+            const bh = 2 * r + 2 * br + 34 + lab, y = H - 14 - r;
+            cands.push({ A: { ...full, h: full.h - bh }, c: [
+              { who: 0, k: 'pad', x: 14 + r, y, r }, { who: 0, k: 'bomb', x: 14 + r * 1.6, y: y - r - 10 - br, r: br },
+              { who: 1, k: 'pad', x: W - 14 - r, y, r }, { who: 1, k: 'bomb', x: W - 14 - r * 1.6, y: y - r - 10 - br, r: br }] });
+          }
+          // ai lati, bomba sopra la croce
+          const sw = 2 * r + 28;
+          if (full.h >= 2 * r + 2 * br + 40 + lab) {
+            const y = H - 14 - r;
+            cands.push({ A: { x: sw, y: top, w: W - 2 * sw, h: full.h }, c: [
+              { who: 0, k: 'pad', x: sw / 2, y, r }, { who: 0, k: 'bomb', x: sw / 2, y: y - r - 10 - br, r: br },
+              { who: 1, k: 'pad', x: W - sw / 2, y, r }, { who: 1, k: 'bomb', x: W - sw / 2, y: y - r - 10 - br, r: br }] });
+          }
+        }
+      }
+      if (!cands.length) cands.push({ A: full, c: [] });
     }
-    // si vede solo l'interno (11×9): il bordo di pietra è la cornice
-    const VW = CW - 2, VH = CH - 2;
-    const cs = Math.max(8, Math.min((W - side * 2 - 12) / VW, (H - top - extraTop - bot - 12) / VH));
-    geo = { port, cs, ox: (W - VW * cs) / 2 - cs, oy: top + extraTop + (H - top - extraTop - bot - VH * cs) / 2 - cs };
-    const r = port ? 42 : 46;
-    bombBtns = [];
-    if (mode === 'duo') {
-      if (port) { bombBtns.push({ who: 0, x: W - 16 - r, y: H - 18 - r, r }); bombBtns.push({ who: 1, x: 16 + r, y: top + 10 + r, r }); }
-      else { bombBtns.push({ who: 0, x: 16 + r, y: H - 18 - r, r }); bombBtns.push({ who: 1, x: W - 16 - r, y: H - 18 - r, r }); }
-    } else bombBtns.push({ who: 0, x: W - 18 - r, y: H - 20 - r, r });
+    // vince il campo più grande; a parità, i comandi più grandi
+    const score = c => Math.round(fit(c.A) * 4) * 1000 + (c.c[0] ? c.c[0].r : 0);
+    let best = cands[0];
+    for (const c of cands) if (score(c) > score(best)) best = c;
+    const A = best.A, cs = fit(A);
+    geo = { port, cs, ox: A.x + (A.w - VW * cs) / 2 - cs, oy: A.y + (A.h - VH * cs) / 2 - cs };
+    ctrls = best.c;
   }
   const sx = x => geo.ox + x * geo.cs, sy = y => geo.oy + y * geo.cs;
 
@@ -496,25 +542,38 @@
   }
   function touchControls() {
     if (!touchUI || state !== 'playing') return;
-    for (const b of bombBtns) {
-      const p = G.P[b.who === 0 ? myIndex() : 1];
+    for (const b of ctrls) {
+      const p = localPlayer(b.who);
+      const col = pcolor(b.who === 0 ? myIndex() : 1);
       ctx.globalAlpha = p && p.alive ? 1 : 0.4;
-      disc(b.x, b.y, b.r, '#c2410c');
-      disc(b.x - b.r * 0.12, b.y + b.r * 0.05, b.r * 0.3, '#ffffff');
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(b.x + b.r * 0.08, b.y - b.r * 0.2); ctx.quadraticCurveTo(b.x + b.r * 0.2, b.y - b.r * 0.45, b.x + b.r * 0.38, b.y - b.r * 0.42); ctx.stroke();
-      if (mode === 'duo') { disc(b.x + b.r * 0.72, b.y - b.r * 0.72, 11, '#161622'); text(String(b.who + 1), b.x + b.r * 0.72, b.y - b.r * 0.72 + 1, 12, '#fff', 'center', 800); }
+      if (b.k === 'bomb') {
+        disc(b.x, b.y, b.r, '#c2410c');
+        disc(b.x - b.r * 0.12, b.y + b.r * 0.05, b.r * 0.3, '#ffffff');
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(b.x + b.r * 0.08, b.y - b.r * 0.2); ctx.quadraticCurveTo(b.x + b.r * 0.2, b.y - b.r * 0.45, b.x + b.r * 0.38, b.y - b.r * 0.42); ctx.stroke();
+      } else {
+        // croce direzionale: 4 frecce in un cerchio, la direzione tenuta si accende col colore del giocatore
+        const held = Array.from(pads.values()).find(d => d.who === b.who && d.dir);
+        disc(b.x, b.y, b.r, COL.chip);
+        ctx.strokeStyle = COL.chipLine; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+        for (const [d, dx, dy] of [['U', 0, -1], ['R', 1, 0], ['D', 0, 1], ['L', -1, 0]]) {
+          const on = held && held.dir === d;
+          const cx = b.x + dx * b.r * 0.58, cy = b.y + dy * b.r * 0.58, a = b.r * 0.2;
+          if (on) disc(cx, cy, b.r * 0.36, col);
+          ctx.fillStyle = on ? '#ffffff' : COL.muted;
+          ctx.beginPath();
+          ctx.moveTo(cx + dx * a, cy + dy * a);
+          ctx.lineTo(cx - dx * a * 0.6 - dy * a, cy - dy * a * 0.6 + dx * a);
+          ctx.lineTo(cx - dx * a * 0.6 + dy * a, cy - dy * a * 0.6 - dx * a);
+          ctx.closePath(); ctx.fill();
+        }
+        if (mode === 'duo') {
+          disc(b.x, b.y, Math.max(13, b.r * 0.24), col);
+          text(String(b.who + 1), b.x, b.y + 1, 14, '#161622', 'center', 800);   // testo scuro: contrasto ≥ 4.5 sui due colori
+        } else disc(b.x, b.y, b.r * 0.16, col);
+      }
       ctx.globalAlpha = 1;
-    }
-    for (const pd of pads.values()) {
-      ctx.strokeStyle = COL.pad; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(pd.x, pd.y, 44, 0, Math.PI * 2); ctx.stroke();
-      disc(pd.x + clamp(pd.dx, -40, 40), pd.y + clamp(pd.dy, -40, 40), 18, COL.padDot);
-    }
-    if (G.round === 1 && G.left > ROUND_TIME - 4 && !pads.size) {
-      const hint = mode === 'duo' ? 'Drag on your half to move' : 'Drag anywhere to move';
-      if (geo.port) text(hint, W / 2, H - 132, 13, COL.muted, 'center', 700);
-      else if (W >= 700) text(hint, W / 2, 61, 13, COL.muted, 'center', 700);
     }
   }
 
@@ -887,26 +946,27 @@
     const [x, y] = cellOf(p);
     placeBombAt(p, x, y);
   }
-  function zoneOf(x, y) {
-    if (mode !== 'duo') return 0;
-    return geo.port ? (y < H / 2 ? 1 : 0) : (x < W / 2 ? 0 : 1);
+  function padDir(b, x, y) {
+    const dx = x - b.x, dy = y - b.y;
+    if (Math.hypot(dx, dy) < b.r * 0.18) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
   }
   canvas.addEventListener('pointerdown', e => {
     audio();
     if (e.pointerType === 'touch' && !touchUI) { touchUI = true; layout(); }
     if (state !== 'playing') return;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    if (touchUI) for (const b of bombBtns) if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r + 10) { dropBomb(b.who); return; }
-    pads.set(e.pointerId, { who: zoneOf(e.clientX, e.clientY), x: e.clientX, y: e.clientY, dx: 0, dy: 0, dir: null });
+    const x = e.clientX, y = e.clientY;
+    for (const b of ctrls) if (b.k === 'bomb' && Math.hypot(x - b.x, y - b.y) < b.r + 8) { dropBomb(b.who); return; }
+    const pad = ctrls.find(b => b.k === 'pad' && Math.hypot(x - b.x, y - b.y) < b.r * 1.3);
+    if (!pad) return;
+    pads.set(e.pointerId, { who: pad.who, pad, dir: padDir(pad, x, y) });
+    setWant(pad.who);
   });
   canvas.addEventListener('pointermove', e => {
     const pd = pads.get(e.pointerId); if (!pd) return;
-    pd.dx = e.clientX - pd.x; pd.dy = e.clientY - pd.y;
-    const d = Math.hypot(pd.dx, pd.dy);
-    // la base segue il dito se si allontana troppo
-    if (d > 60) { pd.x = e.clientX - pd.dx / d * 60; pd.y = e.clientY - pd.dy / d * 60; pd.dx = e.clientX - pd.x; pd.dy = e.clientY - pd.y; }
-    pd.dir = d < 12 ? null : Math.abs(pd.dx) > Math.abs(pd.dy) ? (pd.dx > 0 ? 'R' : 'L') : (pd.dy > 0 ? 'D' : 'U');
-    setWant(pd.who);
+    const d = padDir(pd.pad, e.clientX, e.clientY);
+    if (d !== pd.dir) { pd.dir = d; setWant(pd.who); }
   });
   const up = e => { const pd = pads.get(e.pointerId); if (pd) { pads.delete(e.pointerId); setWant(pd.who); } };
   canvas.addEventListener('pointerup', up);

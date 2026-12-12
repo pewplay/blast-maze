@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Blast Maze",
   "description": "Drop bombs, blow open crates and outlast CPU bombers, a friend on the same screen or a rival online in this free maze battle.",
-  "about": "Blast Maze is a fast arena battle in a maze of stone pillars and wooden crates. Drop a bomb, step out of the way and watch the flames shoot out in a cross: crates break, hidden power-ups appear and any bomber caught in the blast is out of the round. The last bomber standing wins the round, and two rounds win the match.\n\nPlay against one, two or three computer bombers on Easy, Normal or Hard, take on a friend on the same device with two keyboards' worth of keys or one half of the touch screen each, or duel online with a match code or a quick public match.\n\nPower-ups add extra bombs, longer flames and more speed. Bombs set each other off in chain reactions, so a clever trap can catch a rival far away. If nobody wins within two minutes the round is a draw.",
+  "about": "Blast Maze is a fast arena battle in a maze of stone pillars and wooden crates. Drop a bomb, step out of the way and watch the flames shoot out in a cross: crates break, hidden power-ups appear and any bomber caught in the blast is out of the round. The last bomber standing wins the round, and two rounds win the match.\n\nPlay against one, two or three computer bombers on Easy, Normal or Hard, take on a friend on the same device with two sets of keys or a direction pad and bomb button each on a touch screen, or duel online with a match code or a quick public match.\n\nPower-ups add extra bombs, longer flames and more speed. Bombs set each other off in chain reactions, so a clever trap can catch a rival far away. If nobody wins within two minutes the round is a draw.",
   "howToPlay": "Move through the maze and drop bombs next to crates and rivals. After a short fuse each bomb explodes in a cross that breaks crates and knocks out every bomber it touches, you included, so always plan your way out first. Pick up the power-ups found under crates: more bombs, longer flames and more speed. Be the last bomber standing to win the round; two rounds win the match.",
   "controls": [
     {
@@ -14,8 +14,8 @@
       "action": "Drop a bomb"
     },
     {
-      "input": "Drag on screen + BOMB button",
-      "action": "Move and drop bombs on a touch screen"
+      "input": "On-screen pad + bomb button",
+      "action": "Move and drop bombs on a phone or tablet (one set each in 2 players)"
     },
     {
       "input": "W A S D + Space or F",
@@ -48,11 +48,11 @@
     },
     {
       "question": "Can two players play on the same device?",
-      "answer": "Yes. In 2 players mode one player uses W A S D and Space, the other the arrow keys and Enter. On a phone or tablet each player drags on their own half of the screen and has a BOMB button."
+      "answer": "Yes. In 2 players mode one player uses W A S D and Space, the other the arrow keys and Enter. On a phone or tablet each player gets a direction pad and a bomb button, both sets at the bottom in portrait or one on each side in landscape."
     },
     {
       "question": "Can I play Blast Maze on a phone?",
-      "answer": "Yes. Drag anywhere on the screen to move and tap the BOMB button to drop a bomb. It works upright and sideways."
+      "answer": "Yes. A direction pad and a bomb button appear next to the maze, never on top of it. It works upright and sideways."
     }
   ],
   "category": "Action",

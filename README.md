@@ -12,14 +12,14 @@ Move through the maze and drop bombs next to crates and rivals. After a short fu
 |---|---|
 | Arrow keys / W A S D | Move |
 | Space / Enter / X | Drop a bomb |
-| Drag on screen + BOMB button | Move and drop bombs on a touch screen |
+| On-screen pad + bomb button | Move and drop bombs on a phone or tablet (one set each in 2 players) |
 | W A S D + Space or F | Player 1 in 2 players mode |
 | Arrow keys + Enter or L | Player 2 in 2 players mode |
 | Esc / P | Pause |
 
 ## Run it locally
 
-No build step: open `index.html` in a browser, or serve the folder with any static server. The online mode uses the shared PewPlay multiplayer module in `multiplayer/`.
+No build step: open `index.html` in a browser, or serve the folder with any static server.
 
 ## License
 
