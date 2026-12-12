@@ -313,52 +313,60 @@
   //  - un giocatore: tutto sotto (croce a sinistra, bomba a destra) oppure ai lati del campo;
   //  - due giocatori: tutto sotto (P1 a sinistra, P2 a destra, bomba accanto o sopra la croce)
   //    oppure ai due lati (P1 a sinistra, P2 a destra).
+  // margini dal bordo: niente tocca il bordo dello schermo; i comandi stanno più dentro, lontani dagli
+  // angoli arrotondati e dalla barra dei gesti; in più la zona sicura del telefono (notch, angoli).
+  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14;
+  let SAFE = { t: 0, r: 0, b: 0, l: 0 };
+  function readSafe() {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(d);
+    const cs = getComputedStyle(d);
+    SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    d.remove();
+  }
   function layout() {
+    readSafe();
+    const S = SAFE;
     const port = H > W * 1.05;
-    const top = 78;
+    const top = 84;
     const VW = CW - 2, VH = CH - 2;          // si vede solo l'interno (11×9): il bordo di pietra è la cornice
     const fit = A => Math.max(8, Math.min((A.w - 12) / VW, (A.h - 12) / VH));
-    const full = { x: 0, y: top, w: W, h: H - top };
+    const full = { x: S.l + EDGE, y: top + S.t, w: W - S.l - S.r - EDGE * 2, h: H - top - S.t - S.b - EDGE };
     const cands = [];
     if (!touchUI || state === 'menu') cands.push({ A: full, c: [] });
     else {
       const R = clamp(Math.round(Math.min(W, H) * 0.15), 46, 70);
       const two = mode === 'duo';
-      const lab = 0;                           // il numero del giocatore sta al centro della croce
+      const use = W - S.l - S.r - CTRL_SIDE * 2;            // larghezza utile per i comandi
+      const L = rr => S.l + CTRL_SIDE + rr, Rt = rr => W - S.r - CTRL_SIDE - rr;
+      const B = rr => H - S.b - CTRL_BOTTOM - rr;
+      const upTo = yTop => ({ ...full, h: yTop - GAP - full.y });   // campo sopra i comandi
       const sizes = [R, 56, 50, 46].filter((v, i, a) => v <= R && a.indexOf(v) === i);
       for (const r of sizes) {
-        const br = Math.round(r * 0.68);
+        const br = Math.round(r * 0.68), y = B(r);
         if (!two) {
           // sotto: croce a sinistra, bomba a destra
-          if (W >= 2 * r + 2 * br + 70) {
-            const bh = 2 * r + 26;
-            cands.push({ A: { ...full, h: full.h - bh }, c: [{ who: 0, k: 'pad', x: 18 + r, y: H - 14 - r, r }, { who: 0, k: 'bomb', x: W - 18 - br, y: H - 14 - r, r: br }] });
-          }
+          if (use >= 2 * r + 2 * br + 30) cands.push({ A: upTo(y - r), c: [{ who: 0, k: 'pad', x: L(r), y, r }, { who: 0, k: 'bomb', x: Rt(br), y, r: br }] });
           // ai lati
-          const lw = 2 * r + 28, rw = 2 * br + 28;
-          cands.push({ A: { x: lw, y: top, w: W - lw - rw, h: full.h }, c: [{ who: 0, k: 'pad', x: lw / 2, y: Math.max(top + r + 8, H - 16 - r), r }, { who: 0, k: 'bomb', x: W - rw / 2, y: Math.max(top + br + 8, H - 16 - br - r + br), r: br }] });
+          const x0 = L(r) + r + GAP, x1 = Rt(br) - br - GAP;
+          cands.push({ A: { ...full, x: x0, w: x1 - x0 }, c: [{ who: 0, k: 'pad', x: L(r), y: Math.max(top + S.t + r, y), r }, { who: 0, k: 'bomb', x: Rt(br), y: Math.max(top + S.t + br, y), r: br }] });
         } else {
           // sotto, bomba accanto alla croce (verso il centro)
-          if (W / 2 >= 2 * r + 2 * br + 40) {
-            const bh = 2 * r + 26 + lab, y = H - 14 - r;
-            cands.push({ A: { ...full, h: full.h - bh }, c: [
-              { who: 0, k: 'pad', x: 14 + r, y, r }, { who: 0, k: 'bomb', x: 14 + 2 * r + 12 + br, y, r: br },
-              { who: 1, k: 'pad', x: W - 14 - r, y, r }, { who: 1, k: 'bomb', x: W - 14 - 2 * r - 12 - br, y, r: br }] });
-          }
+          if (use >= 2 * (2 * r + 12 + 2 * br) + 16) cands.push({ A: upTo(y - r), c: [
+            { who: 0, k: 'pad', x: L(r), y, r }, { who: 0, k: 'bomb', x: L(r) + r + 12 + br, y, r: br },
+            { who: 1, k: 'pad', x: Rt(r), y, r }, { who: 1, k: 'bomb', x: Rt(r) - r - 12 - br, y, r: br }] });
           // sotto, bomba sopra la croce (telefoni stretti)
-          if (W / 2 >= 2 * r + 24) {
-            const bh = 2 * r + 2 * br + 34 + lab, y = H - 14 - r;
-            cands.push({ A: { ...full, h: full.h - bh }, c: [
-              { who: 0, k: 'pad', x: 14 + r, y, r }, { who: 0, k: 'bomb', x: 14 + r * 1.6, y: y - r - 10 - br, r: br },
-              { who: 1, k: 'pad', x: W - 14 - r, y, r }, { who: 1, k: 'bomb', x: W - 14 - r * 1.6, y: y - r - 10 - br, r: br }] });
-          }
+          const by = y - r - 10 - br;
+          if (use >= 4 * r + 16) cands.push({ A: upTo(by - br), c: [
+            { who: 0, k: 'pad', x: L(r), y, r }, { who: 0, k: 'bomb', x: L(r) + r * 0.6, y: by, r: br },
+            { who: 1, k: 'pad', x: Rt(r), y, r }, { who: 1, k: 'bomb', x: Rt(r) - r * 0.6, y: by, r: br }] });
           // ai lati, bomba sopra la croce
-          const sw = 2 * r + 28;
-          if (full.h >= 2 * r + 2 * br + 40 + lab) {
-            const y = H - 14 - r;
-            cands.push({ A: { x: sw, y: top, w: W - 2 * sw, h: full.h }, c: [
-              { who: 0, k: 'pad', x: sw / 2, y, r }, { who: 0, k: 'bomb', x: sw / 2, y: y - r - 10 - br, r: br },
-              { who: 1, k: 'pad', x: W - sw / 2, y, r }, { who: 1, k: 'bomb', x: W - sw / 2, y: y - r - 10 - br, r: br }] });
+          if (by - br >= top + S.t) {
+            const x0 = L(r) + r + GAP, x1 = Rt(r) - r - GAP;
+            cands.push({ A: { ...full, x: x0, w: x1 - x0 }, c: [
+              { who: 0, k: 'pad', x: L(r), y, r }, { who: 0, k: 'bomb', x: L(r), y: by, r: br },
+              { who: 1, k: 'pad', x: Rt(r), y, r }, { who: 1, k: 'bomb', x: Rt(r), y: by, r: br }] });
           }
         }
       }
@@ -505,11 +513,12 @@
 
   function hud() {
     const n = G.P.length;
-    const avail = W - 124;
-    const cw = Math.min(150, (avail - 12) / n - 6);
-    const y = W < 520 ? 14 : 12, h = 30;
+    const hx = SAFE.l + EDGE;                    // margine dal bordo come il resto
+    const avail = W - SAFE.r - 128 - hx;
+    const cw = Math.min(150, avail / n - 6);
+    const y = SAFE.t + 15, h = 30;
     for (let i = 0; i < n; i++) {
-      const p = G.P[i], x = 12 + i * (cw + 6);
+      const p = G.P[i], x = hx + i * (cw + 6);
       rr(x, y, cw, h, 10); ctx.fillStyle = COL.chip; ctx.fill(); ctx.strokeStyle = COL.chipLine; ctx.lineWidth = 1; ctx.stroke();
       ctx.globalAlpha = p.alive ? 1 : 0.55;
       disc(x + 15, y + h / 2, 7, pcolor(i));
@@ -523,20 +532,30 @@
     let line = 'Round ' + G.round + ' · ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
     if (mode !== 'duo') { const me = G.P[myIndex()]; if (me) line += ' · Bombs ' + me.maxB + ' · Fire ' + me.range + ' · Speed ' + (Math.round((me.speed - BASE_SPEED) / 0.8) + 1); }
     const ly = y + h + 16;
-    text(line, 14, ly, 12, COL.muted, 'left', 700);
+    let ptxt = '';
+    ctx.font = '700 12px system-ui, sans-serif';
     if (mode === 'online' && net && net.rtt) {
       const ms = Math.round(net.rtt);
+      ptxt = 'Ping ' + ms + ' ms' + (net.direct ? ' · direct' : '');
+      // telefono stretto: la riga si accorcia e il ping resta sulla stessa riga, sopra il campo
+      const roomW = W - SAFE.r - 16 - hx;
+      if (ctx.measureText(line).width + 12 + ctx.measureText(ptxt).width > roomW) line = 'Round ' + G.round + ' · ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      if (ctx.measureText(line).width + 12 + ctx.measureText(ptxt).width > roomW) ptxt = ms + ' ms';
+    }
+    text(line, hx, ly, 12, COL.muted, 'left', 700);
+    if (ptxt) {
+      const ms = Math.round(net.rtt);
       ctx.font = '700 12px system-ui, sans-serif';
-      const wl = ctx.measureText(line).width;
-      text('Ping ' + ms + ' ms' + (net.direct ? ' · direct' : ''), 14 + wl + 12 > W - 130 ? 14 : 14 + wl + 12, 14 + wl + 12 > W - 130 ? ly + 16 : ly, 12, ms <= 100 ? COL.pingG : ms <= 200 ? COL.pingY : COL.pingR, 'left', 700);
+      text(ptxt, hx + ctx.measureText(line).width + 12, ly, 12, ms <= 100 ? COL.pingG : ms <= 200 ? COL.pingY : COL.pingR, 'left', 700);
     }
     // messaggio "Round N" breve
     if (G.msgT > 0 && !G.end) {
       ctx.globalAlpha = clamp(G.msgT * 2, 0, 1);
       ctx.font = '800 22px system-ui, sans-serif';
       const tw = ctx.measureText(G.msg).width + 40;
-      rr(W / 2 - tw / 2, H / 2 - 24, tw, 48, 24); ctx.fillStyle = COL.chip; ctx.fill(); ctx.strokeStyle = COL.chipLine; ctx.stroke();
-      text(G.msg, W / 2, H / 2 + 1, 22, COL.text, 'center', 800);
+      const mx = geo.ox + geo.cs * CW / 2, my = geo.oy + geo.cs * CH / 2;   // al centro del campo
+      rr(mx - tw / 2, my - 24, tw, 48, 24); ctx.fillStyle = COL.chip; ctx.fill(); ctx.strokeStyle = COL.chipLine; ctx.stroke();
+      text(G.msg, mx, my + 1, 22, COL.text, 'center', 800);
       ctx.globalAlpha = 1;
     }
   }
