@@ -20,8 +20,8 @@ html, body {
 
 .topbar {
   position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
-  right: calc(12px + env(safe-area-inset-right));
+  top: calc(16px + env(safe-area-inset-top));     /* lontano dall'angolo arrotondato del telefono */
+  right: calc(24px + env(safe-area-inset-right));
   display: flex;
   gap: 8px;
   z-index: 4;

@@ -315,7 +315,8 @@
   //    oppure ai due lati (P1 a sinistra, P2 a destra).
   // margini dal bordo: niente tocca il bordo dello schermo; i comandi stanno più dentro, lontani dagli
   // angoli arrotondati e dalla barra dei gesti; in più la zona sicura del telefono (notch, angoli).
-  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14;
+  // HEAD_X: la barra in alto sta a 24 px dai lati (negli angoli arrotondati 16 px non bastano)
+  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14, HEAD_X = 24;
   let SAFE = { t: 0, r: 0, b: 0, l: 0 };
   function readSafe() {
     const d = document.createElement('div');
@@ -513,10 +514,10 @@
 
   function hud() {
     const n = G.P.length;
-    const hx = SAFE.l + EDGE;                    // margine dal bordo come il resto
-    const avail = W - SAFE.r - 128 - hx;
+    const hx = SAFE.l + HEAD_X;                  // barra in alto lontana dagli angoli arrotondati
+    const avail = W - SAFE.r - 136 - hx;
     const cw = Math.min(150, avail / n - 6);
-    const y = SAFE.t + 15, h = 30;
+    const y = SAFE.t + 16, h = 30;
     for (let i = 0; i < n; i++) {
       const p = G.P[i], x = hx + i * (cw + 6);
       rr(x, y, cw, h, 10); ctx.fillStyle = COL.chip; ctx.fill(); ctx.strokeStyle = COL.chipLine; ctx.lineWidth = 1; ctx.stroke();
