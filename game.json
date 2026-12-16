@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Blast Maze",
-  "description": "Drop bombs, blow open crates and outlast CPU bombers, a friend on the same screen or a rival online in this free maze battle.",
-  "about": "Blast Maze is a fast arena battle in a maze of stone pillars and wooden crates. Drop a bomb, step out of the way and watch the flames shoot out in a cross: crates break, hidden power-ups appear and any bomber caught in the blast is out of the round. The last bomber standing wins the round, and two rounds win the match.\n\nPlay against one, two or three computer bombers on Easy, Normal or Hard, take on a friend on the same device with two sets of keys or a direction pad and bomb button each on a touch screen, or duel online with a match code or a quick public match.\n\nPower-ups add extra bombs, longer flames and more speed. Bombs set each other off in chain reactions, so a clever trap can catch a rival far away. If nobody wins within two minutes the round is a draw.",
+  "description": "Drop bombs, blow open crates and outlast CPU bombers, a friend on the same screen or a rival online in this free garden maze battle. Two rounds win.",
+  "about": "Blast Maze is a fast arena battle in a sunny garden maze of stone pillars and wooden crates. Drop a bomb, step out of the way and watch the flames shoot out in a cross: crates break, hidden power-ups appear and any bomber caught in the blast is out of the round. The last bomber standing wins the round, and two rounds win the match; the wins sit big at the top centre with the round timer.\n\nPlay against one, two or three computer bombers on Easy, Normal or Hard, take on a friend on the same device with two sets of keys or a floating joystick and a BOMB button each on a touch screen, or duel online with a match code or a quick public match. The touch controls are small and ghosted at rest, so they never cover the maze.\n\nPower-ups add extra bombs, longer flames and more speed. Bombs set each other off in chain reactions, so a clever trap can catch a rival far away. If nobody wins within two minutes the round is a draw. Online, a small ping readout sits at the bottom left, and the red button at the top right switches fullscreen on and off from inside the game, in the menu too.",
   "howToPlay": "Move through the maze and drop bombs next to crates and rivals. After a short fuse each bomb explodes in a cross that breaks crates and knocks out every bomber it touches, you included, so always plan your way out first. Pick up the power-ups found under crates: more bombs, longer flames and more speed. Be the last bomber standing to win the round; two rounds win the match.",
   "controls": [
     {
@@ -14,8 +14,8 @@
       "action": "Drop a bomb"
     },
     {
-      "input": "On-screen pad + bomb button",
-      "action": "Move and drop bombs on a phone or tablet (one set each in 2 players)"
+      "input": "Floating joystick + BOMB button",
+      "action": "Move and drop bombs on a phone or tablet (one set each in 2 players, ghosted at rest)"
     },
     {
       "input": "W A S D + Space or F",
@@ -26,8 +26,12 @@
       "action": "Player 2 in 2 players mode"
     },
     {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     }
   ],
   "tips": [
@@ -35,7 +39,9 @@
     "Corners and dead ends become traps once bombs start flying.",
     "Fire power-ups make your flames reach further, also towards you.",
     "Chain reactions can catch a rival far from your own bomb.",
-    "In a duel, cut off your rival's escape routes with two bombs."
+    "In a duel, cut off your rival's escape routes with two bombs.",
+    "Online, the small ping at the bottom left shows how fast your connection is.",
+    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
   ],
   "faq": [
     {
@@ -44,15 +50,19 @@
     },
     {
       "question": "Can I play Blast Maze online with a friend?",
-      "answer": "Yes. Choose Online, create a match and share the code, enter a friend's code, or join a quick public match. There is no chat, only the game."
+      "answer": "Yes. Choose Online, create a match and share the code, enter a friend's code, or join a quick public match. There is no chat, only the game, and a small ping readout at the bottom left shows your connection speed."
     },
     {
       "question": "Can two players play on the same device?",
-      "answer": "Yes. In 2 players mode one player uses W A S D and Space, the other the arrow keys and Enter. On a phone or tablet each player gets a direction pad and a bomb button, both sets at the bottom in portrait or one on each side in landscape."
+      "answer": "Yes. In 2 players mode one player uses W A S D and Space, the other the arrow keys and Enter. On a phone or tablet each player gets a floating joystick and a BOMB button on their own side, small and ghosted until touched."
     },
     {
       "question": "Can I play Blast Maze on a phone?",
-      "answer": "Yes. A direction pad and a bomb button appear next to the maze, never on top of it. It works upright and sideways."
+      "answer": "Yes. A floating joystick appears where your thumb lands and a round BOMB button sits raised off the bottom edge; both stay faint until you use them. It works upright and sideways."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the match, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Action",
